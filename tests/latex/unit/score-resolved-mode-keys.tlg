@@ -1,0 +1,25 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+PASS | the resolved mode word appears | needle "Mode", haystack " ModeDi  λπModePa  λπModePa "
+PASS | the second-mode pitch is transliterated | needle "Di", haystack " ModeDi  λπModePa  λπModePa "
+PASS | the plagal pitch is transliterated | needle "Pa", haystack " ModeDi  λπModePa  λπModePa "
+PASS | the wording uses its exported text face | 3 occurrence(s) of "M" in fonts matching "Source Serif 4"
+PASS | the key reserves the exported width | outer box width 469.755pt, expected 469.755pt +/- 0.001pt
+PASS | both plagal keys include lambda | 2 occurrence(s) of "λ", expected 2
+PASS | both plagal keys include pi | 2 occurrence(s) of "π", expected 2
+PASS | fthora follows the exported pitch attachment geometry | offset (7.403pt, 3.646pt), expected (7.403pt, 3.646pt) +/- 0.010pt
+PASS | tempo is aligned to the right edge | x origin 460.043pt, expected 431.612pt .. 469.755pt
+PASS | each key and following music line gets one row | got 6, expected 6
+PASS | key 1 ascent | got 20.567pt, expected 20.567pt +/- 0.001pt
+PASS | key 1 descent | got 8.557pt, expected 8.557pt +/- 0.001pt
+PASS | key 1 advances to music by its envelope and bottom margin | got 33.640pt, expected 33.640pt +/- 0.001pt
+PASS | key 2 ascent | got 20.567pt, expected 20.567pt +/- 0.001pt
+PASS | key 2 descent | got 8.557pt, expected 8.557pt +/- 0.001pt
+PASS | key 2 advances to music by its envelope and bottom margin | got 33.640pt, expected 33.640pt +/- 0.001pt
+PASS | key 3 ascent | got 37.005pt, expected 37.005pt +/- 0.001pt
+PASS | key 3 descent | got 15.936pt, expected 15.936pt +/- 0.001pt
+PASS | key 3 advances to music by its envelope and bottom margin | got 57.458pt, expected 57.458pt +/- 0.001pt
+PASS | the top margin separates music from the next key | got 3.011pt, expected 3.011pt +/- 0.001pt
+TOTAL | 20 | 0
+***************
+Compilation 1 of test file completed with exit status 0
