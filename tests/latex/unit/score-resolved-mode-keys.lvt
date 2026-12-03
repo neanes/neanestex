@@ -5,9 +5,14 @@
 \usepackage{neanestest}
 
 \NeanesUseBundledNeumeFont
+\setlength{\textheight}{55pt}
+\newbox\modekeytestheader
+\newdimen\modekeytestheaderheight
+\newdimen\modekeytestmaxheaderheight
+\newcommand{\ModeKeyTestHeader}{\vbox{\hsize=100pt\noindent A typeset header.\par}}
 
 \begin{document}
-\setbox\neanestestbox=\vbox{\neanesscore{resolved-mode-keys.byztex}{}}
+\setbox\neanestestbox=\vbox{\neanesscore{resolved-mode-keys.byztex}{*}}
 \NeanesUseBox
 
 \NeanesBoxText{the resolved mode word appears}{Mode}
@@ -36,17 +41,95 @@
   local check = neanestest.check_dim
   local bp = tex.sp
   local tolerance = bp("0.001bp")
-  neanestest.check_num("each key and following music line gets one row", #rows, 6)
-  for i, expected in ipairs({ { "20.4899bp", "8.5248bp" }, { "20.4899bp", "8.5248bp" }, { "36.8672bp", "15.876bp" } }) do
-  local key, music = rows[i * 2 - 1], rows[i * 2]
-  local ascent, descent = bp(expected[1]), bp(expected[2])
-  check("key " .. i .. " ascent", key.height, ascent, tolerance)
-  check("key " .. i .. " descent", key.depth, descent, tolerance)
-  check("key " .. i .. " advances to music by its envelope and bottom margin",
-  music.top - key.top, ascent + descent + bp("4.5bp"), tolerance)
+  neanestest.check_num("each key and music line gets one row", #rows, 7)
+  local key_rows = { 1, 4, 6 }
+  local envelopes = {
+    { ascent = "20.4899bp", descent = "8.5248bp", gap = "41.1498bp" },
+    { ascent = "20.4899bp", descent = "8.5248bp", gap = "41.1498bp" },
+    { ascent = "36.8672bp", descent = "15.876bp", gap = "48.501bp" },
+  }
+  for i, expected in ipairs(envelopes) do
+  local key, music = rows[key_rows[i]], rows[key_rows[i] + 1]
+  check("key " .. i .. " ascent", key.height, bp(expected.ascent), tolerance)
+  check("key " .. i .. " descent", key.depth, bp(expected.descent), tolerance)
+  check("key " .. i .. " baseline gap to the first music line",
+  music.top + music.height - key.top - key.height, bp(expected.gap), tolerance)
   end
+  check("the next music line clears the lyrics by the normal lineskip",
+  rows[3].top - rows[2].top - rows[2].height - rows[2].depth, bp("1pt"), tolerance)
   check("the top margin separates music from the next key",
-  rows[3].top - rows[2].top - rows[2].height - rows[2].depth, bp("3bp"), tolerance)
+  rows[4].top - rows[3].top - rows[3].height - rows[3].depth, bp("3bp"), tolerance)
 \end{luacode*}
+
+\directlua{
+  local stretch = 0
+  local subtypes = node.subtypes("glue")
+  for glue in node.traverse_id(node.id("glue"), tex.box[\number\neanestestbox].list) do
+  if subtypes[glue.subtype] == "parskip" then
+  stretch = glue.stretch
+  break
+  end
+  end
+  neanestest.check_dim("the paragraph after the key retains its flushbottom stretch",
+  stretch, tex.sp("1.5bp"), tex.sp("0.001bp"))
+}
+
+% Splitting after the key drops the interline glue at the new page top.
+\setbox0=\copy\neanestestbox
+\begingroup
+\splittopskip=0pt
+\setbox2=\vsplit0 to 33bp
+\global\setbox\neanestestbox=\box0
+\endgroup
+\NeanesUseBox
+\begin{luacode*}
+  local top = 0
+  for _, item in ipairs(neanestest.box.trace) do
+  if item.id == node.id("hlist") then
+  neanestest.check_num("the first music line survives the split",
+  item.text:find(utf8.char(0xE000), 1, true) and 1 or 0, 1)
+  neanestest.check_dim("music starts without the key gap on the new page",
+  top, 0, tex.sp("0.001bp"))
+  break
+  end
+  top = top + (item.width or 0)
+  end
+\end{luacode*}
+
+% The third key's successor is in the continuation section. The gap above
+% covers inclusion of both sections. The default section alone keeps its margin.
+\setbox\neanestestbox=\vbox{\neanesscore{resolved-mode-keys.byztex}{}}
+\NeanesUseBox
+\begin{luacode*}
+  local margin = 0
+  for _, item in ipairs(neanestest.box.trace) do
+  if item.id == node.id("hlist") then
+  margin = 0
+  elseif item.id == node.id("glue") then
+  margin = margin + item.width
+  end
+  end
+  neanestest.check_dim("a section ending in a key keeps its bottom margin",
+  margin, tex.sp("4.5bp"), tex.sp("0.001bp"))
+\end{luacode*}
+
+% The first score paragraph triggers a real page break while it is closing.
+\setbox\modekeytestheader=\ModeKeyTestHeader
+\modekeytestheaderheight=\ht\modekeytestheader
+\makeatletter
+\def\@oddhead{%
+  \hfil
+  \setbox\modekeytestheader=\ModeKeyTestHeader
+  \ifdim\ht\modekeytestheader>\modekeytestmaxheaderheight
+  \global\modekeytestmaxheaderheight=\ht\modekeytestheader
+  \fi
+  \box\modekeytestheader
+  \hfil
+}
+\makeatother
+\neanesscore{resolved-mode-keys.byztex}{*}
+\clearpage
+\NeanesCheckDim{page headers keep their natural height across score page breaks}
+{\modekeytestmaxheaderheight}{\modekeytestheaderheight}{0pt}
 
 \end{document}

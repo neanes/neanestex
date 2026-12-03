@@ -1144,14 +1144,52 @@ local function print_resolved_mode_key(mode_key)
     local accessories = render_mode_key_part({ parts = rendering.accessories })
     local alignment = alignment_position(normalize_alignment(mode_key.alignment))
 
-    -- This row has its own height and depth. Suppress TeX's interline glue
-    -- around it so its allocation is the envelope plus the exported margins.
     tex.sprint(string.format("\\vskip%fbp\\relax\\nointerlineskip", mode_key.marginTop or 0))
     tex.sprint(string.format("\\hbox{\\raisebox{0pt}[%fbp][%fbp]{", rendering.ascent, rendering.descent))
     tex.sprint(string.format("\\makebox[%fbp][%s]{%s}", mode_key.width, alignment, signature))
     tex.sprint(string.format("\\llap{\\makebox[%fbp][r]{%s}}}}", mode_key.width, accessories))
+end
+
+local function print_mode_key_bottom_margin(mode_key)
     tex.sprint(string.format("\\vskip%fbp\\relax\\nointerlineskip", mode_key.marginBottom or 0))
 end
+
+local mode_key_spacing_marker_id = luatexbase.new_whatsit("neanestex.mode_key_spacing")
+local whatsit_id = node.id("whatsit")
+local user_defined_subtype = node.subtype("user_defined")
+local hlist_id = node.id("hlist")
+local hlist_subtypes = node.subtypes("hlist")
+
+function neanestex.mark_mode_key_spacing(offset)
+    local marker = node.new(whatsit_id, user_defined_subtype)
+    marker.user_id = mode_key_spacing_marker_id
+    marker.type = 100 -- Integer value in scaled points.
+    marker.value = offset
+    node.write(marker)
+end
+
+local function add_mode_key_spacing(head)
+    for line in node.traverse_id(hlist_id, head) do
+        if hlist_subtypes[line.subtype] == "line" then
+            for marker in node.traverse_id(whatsit_id, line.list) do
+                if marker.subtype == user_defined_subtype and marker.user_id == mode_key_spacing_marker_id then
+                    -- The key's depth is already in the vertical list. Supply the
+                    -- remaining distance to the music baseline as discardable glue.
+                    local glue = node.new("glue")
+                    glue.width = marker.value - line.height
+                    line.list = node.remove(line.list, marker)
+                    node.free(marker)
+                    head = node.insert_before(head, line, glue)
+                    return head
+                end
+            end
+            break
+        end
+    end
+    return head
+end
+
+luatexbase.add_to_callback("post_linebreak_filter", add_mode_key_spacing, "neanestex.mode_key_spacing")
 
 local function print_mode_key(modeKey, pageSetup)
     local font_size = modeKey.fontSize and string.format("%fbp", modeKey.fontSize) or "\\byzmodekeysize"
@@ -1464,19 +1502,35 @@ local function include_score(filename, sectionName)
     tex.sprint(string.format("\\definecolor{byzcolortempo}{HTML}{%s}", data.pageSetup.colors.tempo))
 
     local paragraph_open = false
+    local pending_key
+
+    local function end_paragraph()
+        if paragraph_open then
+            tex.sprint("\\par")
+            paragraph_open = false
+        end
+    end
 
     for _, section in ipairs(sections) do
         for _, line in ipairs(section.lines) do
             local first = line.elements[1]
             if #line.elements == 1 and first.type == "modekey" and first.rendering then
-                if paragraph_open then
-                    tex.sprint("\\par")
-                    paragraph_open = false
-                end
+                end_paragraph()
                 print_resolved_mode_key(first)
-            elseif #line.elements > 0 then
+                if first.nextLineBaselineGap ~= nil then
+                    pending_key = first
+                else
+                    print_mode_key_bottom_margin(first)
+                end
+            elseif first then
                 if paragraph_open then
                     tex.sprint("\\newline")
+                elseif pending_key then
+                    -- The key contributes its depth before the first music row.
+                    local gap = pending_key.nextLineBaselineGap - pending_key.rendering.descent
+                    local offset_sp = tex.sp(string.format("%fbp", gap))
+                    tex.sprint(string.format("\\nointerlineskip\\noindent\\directlua{neanestex.mark_mode_key_spacing(%d)}", offset_sp))
+                    pending_key = nil
                 else
                     tex.sprint("\\noindent")
                 end
@@ -1505,15 +1559,16 @@ local function include_score(filename, sectionName)
                 paragraph_open = true
 
                 if line.paragraphEnd then
-                    tex.sprint("\\par")
-                    paragraph_open = false
+                    end_paragraph()
                 end
             end
         end
     end
 
-    if paragraph_open then
-        tex.sprint("\\par")
+    end_paragraph()
+    if pending_key then
+        -- The successor may belong to a section the caller did not include.
+        print_mode_key_bottom_margin(pending_key)
     end
     -- close the section
     tex.sprint("}")
