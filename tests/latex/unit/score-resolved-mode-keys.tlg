@@ -1,0 +1,31 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+PASS | the resolved mode word appears | needle "Mode", haystack " ModeDi Kyrie  λπModePa  λπModePa "
+PASS | the second-mode pitch is transliterated | needle "Di", haystack " ModeDi Kyrie  λπModePa  λπModePa "
+PASS | the plagal pitch is transliterated | needle "Pa", haystack " ModeDi Kyrie  λπModePa  λπModePa "
+PASS | the wording uses its exported text face | 3 occurrence(s) of "M" in fonts matching "Source Serif 4"
+PASS | the key reserves the exported width | outer box width 469.755pt, expected 469.755pt +/- 0.001pt
+PASS | both plagal keys include lambda | 2 occurrence(s) of "λ", expected 2
+PASS | both plagal keys include pi | 2 occurrence(s) of "π", expected 2
+PASS | fthora follows the exported pitch attachment geometry | offset (7.403pt, 3.646pt), expected (7.403pt, 3.646pt) +/- 0.010pt
+PASS | tempo is aligned to the right edge | x origin 460.043pt, expected 431.612pt .. 469.755pt
+PASS | each key and music line gets one row | got 7, expected 7
+PASS | key 1 ascent | got 20.567pt, expected 20.567pt +/- 0.001pt
+PASS | key 1 descent | got 8.557pt, expected 8.557pt +/- 0.001pt
+PASS | key 1 baseline gap to the first music line | got 41.304pt, expected 41.304pt +/- 0.001pt
+PASS | key 2 ascent | got 20.567pt, expected 20.567pt +/- 0.001pt
+PASS | key 2 descent | got 8.557pt, expected 8.557pt +/- 0.001pt
+PASS | key 2 baseline gap to the first music line | got 41.304pt, expected 41.304pt +/- 0.001pt
+PASS | key 3 ascent | got 37.005pt, expected 37.005pt +/- 0.001pt
+PASS | key 3 descent | got 15.936pt, expected 15.936pt +/- 0.001pt
+PASS | key 3 baseline gap to the first music line | got 48.683pt, expected 48.683pt +/- 0.001pt
+PASS | the next music line clears the lyrics by the normal lineskip | got 1.000pt, expected 1.000pt +/- 0.001pt
+PASS | the top margin separates music from the next key | got 3.011pt, expected 3.011pt +/- 0.001pt
+PASS | the paragraph after the key retains its flushbottom stretch | got 1.506pt, expected 1.506pt +/- 0.001pt
+PASS | the first music line survives the split | got 1, expected 1
+PASS | music starts without the key gap on the new page | got 0.000pt, expected 0.000pt +/- 0.001pt
+PASS | a section ending in a key keeps its bottom margin | got 4.517pt, expected 4.517pt +/- 0.001pt
+PASS | page headers keep their natural height across score page breaks | got 7.160pt, expected 7.160pt +/- 0.000pt
+TOTAL | 26 | 0
+***************
+Compilation 1 of test file completed with exit status 0

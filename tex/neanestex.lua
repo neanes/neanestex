@@ -461,6 +461,9 @@ local function register_font_selector(style)
     local font_name = is_v3 and style.postscriptName or style.fontFamily
 
     local font_option_values = {}
+    if style.arabic then
+        font_option_values[#font_option_values + 1] = "Script=Arabic,Renderer=HarfBuzz"
+    end
     local raw_features = font_raw_features(style)
 
     if raw_features ~= "" then
@@ -594,6 +597,30 @@ local function resolve_element_style(element)
     return assert(text_style_definitions[style_id], "Unknown schema v3 text style id: " .. tostring(style_id))
 end
 
+local function prepare_mode_key_part(part, arabic_styles)
+    if part.parts then
+        for _, child in ipairs(part.parts) do
+            prepare_mode_key_part(child, arabic_styles)
+        end
+    elseif part.styleId then
+        local style = assert(text_style_definitions[part.styleId], "Unknown mode key text style id: " .. part.styleId)
+        if part.languageTag == "ar" then
+            if not arabic_styles[style] then
+                local arabic_style = {}
+                for key, value in pairs(style) do
+                    arabic_style[key] = value
+                end
+                arabic_style.font_selector = nil
+                arabic_style.arabic = true
+                arabic_styles[style] = arabic_style
+            end
+            style = arabic_styles[style]
+        end
+        register_font_selector(style)
+        part.resolved_style = style
+    end
+end
+
 -- Resolve every styled element once, before anything is printed, and cache the
 -- result on the element. This is what lets the score declare its font families
 -- up front, and it keeps the schema-version adaptation in one pass instead of
@@ -602,6 +629,7 @@ end
 local function prepare_element_styles(sections)
     font_selector_macros = {}
     font_selector_declarations = {}
+    local arabic_styles = {}
 
     for _, section in ipairs(sections) do
         for _, line in ipairs(section.lines) do
@@ -612,6 +640,12 @@ local function prepare_element_styles(sections)
                     element.resolved_style = style
                     -- The declaration itself is emitted by include_score.
                     register_font_selector(style)
+                end
+                if element.type == "modekey" and element.rendering then
+                    prepare_mode_key_part(element.rendering.signature, arabic_styles)
+                    for _, part in ipairs(element.rendering.accessories) do
+                        prepare_mode_key_part(part, arabic_styles)
+                    end
                 end
             end
         end
@@ -1061,6 +1095,102 @@ local function print_drop_cap(dropCap, pageSetup)
     tex.sprint("}")
 end
 
+local function render_mode_key_part(part)
+    if part.gap then
+        return string.format("\\kern%fbp\\relax ", part.gap)
+    end
+
+    local content
+    if part.parts then
+        local children = {}
+        for _, child in ipairs(part.parts) do
+            local rendered = render_mode_key_part(child)
+            if part.width then
+                if child.center then
+                    rendered = string.format("\\makebox[%fbp][c]{%s}", part.width, rendered)
+                end
+                rendered = string.format("\\rlap{\\kern%fbp\\relax %s}", child.x or 0, rendered)
+            end
+            children[#children + 1] = rendered
+        end
+        if part.width then
+            children[#children + 1] = string.format("\\kern%fbp\\relax ", part.width)
+        end
+        content = table.concat(children)
+    elseif part.glyphs then
+        local glyphs = {}
+        for _, glyph in ipairs(part.glyphs) do
+            local codepoint = assert(glyphNameToCodepointMap[glyph], "Unknown mode key glyph: " .. glyph)
+            glyphs[#glyphs + 1] = string.format('\\char"%s\\relax ', codepoint)
+        end
+        content = string.format("%s{\\fontsize{%fbp}{\\baselineskip}\\byzneumefont %s}", style_color_command(part, "\\textcolor"), part.fontSize, decorate_content(table.concat(glyphs), part))
+    else
+        local style = part.resolved_style
+        content = string.format("%s{%s%s}", style_color_command(style, "\\textcolor"), style_font_setup(style), styled_content(part.text, style))
+    end
+
+    -- Direction is scoped to each group. For example, trailing neumes are
+    -- laid out left-to-right even when the surrounding note names are Arabic.
+    content = string.format("\\hbox dir %s{%s}", part.direction == "rtl" and "TRT" or "TLT", content)
+    if part.y and part.y ~= 0 then
+        content = string.format("\\raisebox{%fbp}{%s}", -part.y, content)
+    end
+    return content
+end
+
+local function print_resolved_mode_key(mode_key)
+    local rendering = mode_key.rendering
+    local signature = render_mode_key_part(rendering.signature)
+    local accessories = render_mode_key_part({ parts = rendering.accessories })
+    local alignment = alignment_position(normalize_alignment(mode_key.alignment))
+
+    tex.sprint(string.format("\\vskip%fbp\\relax\\nointerlineskip", mode_key.marginTop or 0))
+    tex.sprint(string.format("\\hbox{\\raisebox{0pt}[%fbp][%fbp]{", rendering.ascent, rendering.descent))
+    tex.sprint(string.format("\\makebox[%fbp][%s]{%s}", mode_key.width, alignment, signature))
+    tex.sprint(string.format("\\llap{\\makebox[%fbp][r]{%s}}}}", mode_key.width, accessories))
+end
+
+local function print_mode_key_bottom_margin(mode_key)
+    tex.sprint(string.format("\\vskip%fbp\\relax\\nointerlineskip", mode_key.marginBottom or 0))
+end
+
+local mode_key_spacing_marker_id = luatexbase.new_whatsit("neanestex.mode_key_spacing")
+local whatsit_id = node.id("whatsit")
+local user_defined_subtype = node.subtype("user_defined")
+local hlist_id = node.id("hlist")
+local hlist_subtypes = node.subtypes("hlist")
+
+function neanestex.mark_mode_key_spacing(offset)
+    local marker = node.new(whatsit_id, user_defined_subtype)
+    marker.user_id = mode_key_spacing_marker_id
+    marker.type = 100 -- Integer value in scaled points.
+    marker.value = offset
+    node.write(marker)
+end
+
+local function add_mode_key_spacing(head)
+    for line in node.traverse_id(hlist_id, head) do
+        if hlist_subtypes[line.subtype] == "line" then
+            for marker in node.traverse_id(whatsit_id, line.list) do
+                if marker.subtype == user_defined_subtype and marker.user_id == mode_key_spacing_marker_id then
+                    -- The key's depth is already in the vertical list. Supply the
+                    -- remaining distance to the music baseline as discardable glue.
+                    local glue = node.new("glue")
+                    glue.width = marker.value - line.height
+                    line.list = node.remove(line.list, marker)
+                    node.free(marker)
+                    head = node.insert_before(head, line, glue)
+                    return head
+                end
+            end
+            break
+        end
+    end
+    return head
+end
+
+luatexbase.add_to_callback("post_linebreak_filter", add_mode_key_spacing, "neanestex.mode_key_spacing")
+
 local function print_mode_key(modeKey, pageSetup)
     local font_size = modeKey.fontSize and string.format("%fbp", modeKey.fontSize) or "\\byzmodekeysize"
     local color = modeKey.color and string.format("\\textcolor[HTML]{%s}", modeKey.color) or "\\textcolor{byzcolormodekey}"
@@ -1372,12 +1502,35 @@ local function include_score(filename, sectionName)
     tex.sprint(string.format("\\definecolor{byzcolortempo}{HTML}{%s}", data.pageSetup.colors.tempo))
 
     local paragraph_open = false
+    local pending_key
+
+    local function end_paragraph()
+        if paragraph_open then
+            tex.sprint("\\par")
+            paragraph_open = false
+        end
+    end
 
     for _, section in ipairs(sections) do
         for _, line in ipairs(section.lines) do
-            if #line.elements > 0 then
+            local first = line.elements[1]
+            if #line.elements == 1 and first.type == "modekey" and first.rendering then
+                end_paragraph()
+                print_resolved_mode_key(first)
+                if first.nextLineBaselineGap ~= nil then
+                    pending_key = first
+                else
+                    print_mode_key_bottom_margin(first)
+                end
+            elseif first then
                 if paragraph_open then
                     tex.sprint("\\newline")
+                elseif pending_key then
+                    -- The key contributes its depth before the first music row.
+                    local gap = pending_key.nextLineBaselineGap - pending_key.rendering.descent
+                    local offset_sp = tex.sp(string.format("%fbp", gap))
+                    tex.sprint(string.format("\\nointerlineskip\\noindent\\directlua{neanestex.mark_mode_key_spacing(%d)}", offset_sp))
+                    pending_key = nil
                 else
                     tex.sprint("\\noindent")
                 end
@@ -1406,15 +1559,16 @@ local function include_score(filename, sectionName)
                 paragraph_open = true
 
                 if line.paragraphEnd then
-                    tex.sprint("\\par")
-                    paragraph_open = false
+                    end_paragraph()
                 end
             end
         end
     end
 
-    if paragraph_open then
-        tex.sprint("\\par")
+    end_paragraph()
+    if pending_key then
+        -- The successor may belong to a section the caller did not include.
+        print_mode_key_bottom_margin(pending_key)
     end
     -- close the section
     tex.sprint("}")
