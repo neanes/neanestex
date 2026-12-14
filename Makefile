@@ -3,12 +3,14 @@ BUILDDIR := build
 TEXMFCACHE := $(CURDIR)/$(BUILDDIR)/texmf-cache
 
 EXAMPLES := $(basename $(notdir $(wildcard examples/*.tex)))
-BYZX_SOURCES := $(wildcard examples/*.byzx tests/latex/unit/fixtures/*.byzx tests/latex/integration/fixtures/*.byzx)
+# Keep this fixture on the legacy mode-key representation for compatibility tests.
+BYZX_LEGACY_SOURCES := tests/latex/unit/fixtures/mode-key-layout-branches.byzx
+BYZX_SOURCES := $(filter-out $(BYZX_LEGACY_SOURCES),$(wildcard examples/*.byzx tests/latex/unit/fixtures/*.byzx tests/latex/integration/fixtures/*.byzx))
 BYZX_RICH_SOURCES := \
 	tests/latex/unit/fixtures/colors.byzx \
-	tests/latex/unit/fixtures/mode-key-layout-branches.byzx \
 	tests/latex/unit/fixtures/opentype-matrix.byzx \
 	tests/latex/unit/fixtures/positioning-matrix.byzx \
+	tests/latex/unit/fixtures/resolved-mode-keys.byzx \
 	tests/latex/unit/fixtures/text-box-layout-branches.byzx \
 	tests/latex/unit/fixtures/text-styles.byzx
 BYZX_STANDARD_SOURCES := $(filter-out $(BYZX_RICH_SOURCES),$(BYZX_SOURCES))

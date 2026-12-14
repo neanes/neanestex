@@ -36,7 +36,7 @@ Generate a PDF with `lualatex my-doc.tex`.
 
 ### Supported Score Elements
 
-When exporting a score from Neanes, initial martyriæ and text boxes are not exported by default, although you can choose to do so. However, it is recommended that you instead use LaTeX to create your own text boxes and initial martyriæ.
+When exporting a score from Neanes, enable **Include Initial Martyriæ** to include standalone initial martyriæ, including those with custom styles. NeanesTeX uses the exported wording and geometry to reproduce the baseline and space reserved in Neanes. Install the exact text font faces used by the styles. You can also choose to include plain text boxes.
 
 Rich text boxes and images do not currently export. This will probably not be included in this package since LaTeX handles rich text and images better than Neanes. Also note that text boxes with multiple blank lines will not export properly.
 

@@ -1,0 +1,449 @@
+{
+  "appVersion": "0.5.59",
+  "schemaVersion": 3,
+  "sectionNames": ["continuation"],
+  "fontVersions": {
+    "Neanes": "1.0.11"
+  },
+  "textStyles": [
+    {
+      "id": "resolved-1",
+      "alignment": "left",
+      "fontFamily": "Source Serif 4",
+      "fontSize": 14.5,
+      "fontStyle": "Regular",
+      "postscriptName": "SourceSerif4-Regular",
+      "color": "800000",
+      "strokeWidth": 0,
+      "strokeColor": "currentcolor",
+      "lineHeight": "normal",
+      "textDecoration": "none",
+      "fontFeatures": {}
+    },
+    {
+      "id": "resolved-2",
+      "alignment": "left",
+      "fontFamily": "Source Serif 4",
+      "fontSize": 27,
+      "fontStyle": "Regular",
+      "postscriptName": "SourceSerif4-Regular",
+      "color": "800000",
+      "strokeWidth": 0,
+      "strokeColor": "currentcolor",
+      "lineHeight": "normal",
+      "textDecoration": "none",
+      "fontFeatures": {}
+    }
+  ],
+  "pageSetup": {
+    "lineHeight": 15,
+    "martyriaVerticalOffset": 3,
+    "fontFamilies": {
+      "neume": "Neanes"
+    },
+    "fontSizes": {
+      "modeKey": 19.43,
+      "neume": 20
+    },
+    "lyricsVerticalOffset": 15.93,
+    "lyricsMelismaSpacing": 1.8,
+    "lyricsMelismaThickness": 0.75,
+    "colors": {
+      "accidental": "800000",
+      "breath": "000000",
+      "cross": "000000",
+      "fthora": "800000",
+      "gorgon": "800000",
+      "heteron": "800000",
+      "ison": "800000",
+      "koronis": "800000",
+      "martyria": "800000",
+      "measureBar": "800000",
+      "measureNumber": "000000",
+      "modeKey": "800000",
+      "neume": "000000",
+      "noteIndicator": "800000",
+      "tempo": "800000"
+    }
+  },
+  "sections": [
+    {
+      "default": true,
+      "lines": [
+        {
+          "elements": [
+            {
+              "type": "modekey",
+              "width": 468,
+              "height": 29.0146,
+              "rendering": {
+                "ascent": 20.4899,
+                "descent": 8.5248,
+                "signature": {
+                  "parts": [
+                    {
+                      "parts": [
+                        {
+                          "gap": 0
+                        },
+                        {
+                          "glyphs": [
+                            "modeSecond"
+                          ],
+                          "fontSize": 19.43,
+                          "color": "800000",
+                          "strokeWidth": 0,
+                          "strokeColor": "currentcolor",
+                          "y": 7.1114
+                        },
+                        {
+                          "gap": 6.235
+                        },
+                        {
+                          "text": "Mode",
+                          "styleId": "resolved-1",
+                          "direction": "ltr",
+                          "languageTag": "en"
+                        },
+                        {
+                          "gap": 3.3779
+                        },
+                        {
+                          "parts": [
+                            {
+                              "parts": [
+                                {
+                                  "glyphs": [
+                                    "fthoraSoftChromaticDiAbove"
+                                  ],
+                                  "fontSize": 19.43,
+                                  "color": "800000",
+                                  "strokeWidth": 0,
+                                  "strokeColor": "currentcolor",
+                                  "x": 8.117,
+                                  "y": 3.6323
+                                },
+                                {
+                                  "text": "Di",
+                                  "styleId": "resolved-1",
+                                  "direction": "ltr",
+                                  "languageTag": "en",
+                                  "x": 0.7413
+                                }
+                              ],
+                              "width": 16.2846,
+                              "y": 0
+                            }
+                          ],
+                          "direction": "ltr"
+                        },
+                        {
+                          "gap": 0
+                        }
+                      ],
+                      "direction": "ltr"
+                    }
+                  ]
+                },
+                "accessories": []
+              },
+              "marginTop": 3,
+              "marginBottom": 4.5,
+              "nextLineBaselineGap": 41.1498,
+              "alignment": "left",
+              "martyria": "modeSecond",
+              "note": "modeDi",
+              "fthoraAboveNote": "fthoraSoftChromaticDiAbove"
+            }
+          ],
+          "paragraphEnd": true
+        },
+        {
+          "elements": [
+            {
+              "type": "note",
+              "x": 0,
+              "width": 27.1132,
+              "quantitativeNeume": "ison",
+              "lyrics": "Kyrie",
+              "lyricsStyleId": "resolved-1"
+            }
+          ]
+        },
+        {
+          "elements": [
+            {
+              "type": "note",
+              "x": 0,
+              "width": 26.7333,
+              "quantitativeNeume": "oligon"
+            }
+          ],
+          "paragraphEnd": true
+        },
+        {
+          "elements": [
+            {
+              "type": "modekey",
+              "width": 468,
+              "height": 29.0146,
+              "rendering": {
+                "ascent": 20.4899,
+                "descent": 8.5248,
+                "signature": {
+                  "parts": [
+                    {
+                      "parts": [
+                        {
+                          "gap": 0
+                        },
+                        {
+                          "width": 8.597,
+                          "parts": [
+                            {
+                              "text": "λ",
+                              "styleId": "resolved-1",
+                              "direction": "ltr",
+                              "languageTag": "el",
+                              "y": -1.3485,
+                              "center": true
+                            },
+                            {
+                              "text": "π",
+                              "styleId": "resolved-1",
+                              "direction": "ltr",
+                              "languageTag": "el",
+                              "y": 6.8863,
+                              "center": true
+                            }
+                          ]
+                        },
+                        {
+                          "gap": 6.235
+                        },
+                        {
+                          "glyphs": [
+                            "modePlagalFirst"
+                          ],
+                          "fontSize": 19.43,
+                          "color": "800000",
+                          "strokeWidth": 0,
+                          "strokeColor": "currentcolor",
+                          "y": 7.1114
+                        },
+                        {
+                          "gap": 6.235
+                        },
+                        {
+                          "text": "Mode",
+                          "styleId": "resolved-1",
+                          "direction": "ltr",
+                          "languageTag": "en"
+                        },
+                        {
+                          "gap": 3.3779
+                        },
+                        {
+                          "parts": [
+                            {
+                              "parts": [
+                                {
+                                  "text": "Pa",
+                                  "styleId": "resolved-1",
+                                  "direction": "ltr",
+                                  "languageTag": "en",
+                                  "x": 0
+                                }
+                              ],
+                              "width": 15.9182,
+                              "y": 0
+                            }
+                          ],
+                          "direction": "ltr"
+                        },
+                        {
+                          "gap": 0
+                        }
+                      ],
+                      "direction": "ltr"
+                    }
+                  ]
+                },
+                "accessories": [
+                  {
+                    "gap": 6
+                  },
+                  {
+                    "glyphs": [
+                      "agogiMetria"
+                    ],
+                    "fontSize": 19.43,
+                    "color": "800000",
+                    "strokeWidth": 0,
+                    "strokeColor": "currentcolor",
+                    "y": -1.6321
+                  }
+                ]
+              },
+              "marginTop": 3,
+              "marginBottom": 4.5,
+              "nextLineBaselineGap": 41.1498,
+              "alignment": "left",
+              "isPlagal": true,
+              "martyria": "modePlagalFirst",
+              "note": "modePa",
+              "tempo": "agogiMetria",
+              "tempoAlignRight": true
+            }
+          ],
+          "paragraphEnd": true
+        },
+        {
+          "elements": [
+            {
+              "type": "note",
+              "x": 0,
+              "width": 26.7333,
+              "quantitativeNeume": "oligon"
+            }
+          ],
+          "paragraphEnd": true
+        },
+        {
+          "elements": [
+            {
+              "type": "modekey",
+              "width": 468,
+              "height": 52.7432,
+              "rendering": {
+                "ascent": 36.8672,
+                "descent": 15.876,
+                "signature": {
+                  "parts": [
+                    {
+                      "parts": [
+                        {
+                          "gap": 0
+                        },
+                        {
+                          "width": 16.011,
+                          "parts": [
+                            {
+                              "text": "λ",
+                              "styleId": "resolved-2",
+                              "direction": "ltr",
+                              "languageTag": "el",
+                              "y": -2.511,
+                              "center": true
+                            },
+                            {
+                              "text": "π",
+                              "styleId": "resolved-2",
+                              "direction": "ltr",
+                              "languageTag": "el",
+                              "y": 12.825,
+                              "center": true
+                            }
+                          ]
+                        },
+                        {
+                          "gap": 11.61
+                        },
+                        {
+                          "glyphs": [
+                            "modePlagalFirst"
+                          ],
+                          "fontSize": 36.18,
+                          "color": "800000",
+                          "strokeWidth": 0,
+                          "strokeColor": "currentcolor",
+                          "y": 13.2419
+                        },
+                        {
+                          "gap": 11.61
+                        },
+                        {
+                          "text": "Mode",
+                          "styleId": "resolved-2",
+                          "direction": "ltr",
+                          "languageTag": "en"
+                        },
+                        {
+                          "gap": 6.291
+                        },
+                        {
+                          "parts": [
+                            {
+                              "parts": [
+                                {
+                                  "text": "Pa",
+                                  "styleId": "resolved-2",
+                                  "direction": "ltr",
+                                  "languageTag": "en",
+                                  "x": 0
+                                }
+                              ],
+                              "width": 29.646,
+                              "y": 0
+                            }
+                          ],
+                          "direction": "ltr"
+                        },
+                        {
+                          "gap": 0
+                        }
+                      ],
+                      "direction": "ltr"
+                    }
+                  ]
+                },
+                "accessories": [
+                  {
+                    "gap": 6
+                  },
+                  {
+                    "glyphs": [
+                      "agogiMetria"
+                    ],
+                    "fontSize": 36.18,
+                    "color": "800000",
+                    "strokeWidth": 0,
+                    "strokeColor": "currentcolor",
+                    "y": -3.0391
+                  }
+                ]
+              },
+              "marginTop": 3,
+              "marginBottom": 4.5,
+              "nextLineBaselineGap": 48.501,
+              "alignment": "left",
+              "fontSize": 36.18,
+              "isPlagal": true,
+              "martyria": "modePlagalFirst",
+              "note": "modePa",
+              "tempo": "agogiMetria",
+              "tempoAlignRight": true
+            }
+          ],
+          "paragraphEnd": true
+        }
+      ]
+    },
+    {
+      "name": "continuation",
+      "lines": [
+        {
+          "elements": [
+            {
+              "type": "note",
+              "x": 0,
+              "width": 11.6171,
+              "quantitativeNeume": "apostrofos"
+            }
+          ],
+          "paragraphEnd": true
+        }
+      ]
+    }
+  ]
+}
