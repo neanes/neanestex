@@ -10,7 +10,7 @@ local err, warn, info, log = luatexbase.provides_module({
     license = "GPL-3.0",
 })
 
-local schema_version = 3
+local schema_version = 4
 -- Schema changes
 -- 1 to 2: Positive lyricsVerticalOffset now moves lyrics down, making it consistent with other offsets in the schema
 -- 2 to 3: Text typography moved to an interned table of fully resolved text
@@ -26,6 +26,9 @@ local schema_version = 3
 -- Score lines may preserve the paragraph boundaries used by Neanes during
 -- Knuth-Plass layout. The field is optional for compatibility with older v3
 -- exports.
+-- 3 to 4: Beat numbers are text in a text style (measureNumberText,
+-- measureNumberPosition and measureNumberStyleId) instead of a glyph name with
+-- an offset and a color in page setup.
 
 local lualibs = require("lualibs")
 local json = utilities.json
@@ -591,7 +594,7 @@ local function resolve_element_style(element)
         return legacy_element_style(element, prefix, legacy_style_id)
     end
 
-    return assert(text_style_definitions[style_id], "Unknown schema v3 text style id: " .. tostring(style_id))
+    return assert(text_style_definitions[style_id], "Unknown text style id: " .. tostring(style_id))
 end
 
 -- Resolve every styled element once, before anything is printed, and cache the
@@ -612,6 +615,11 @@ local function prepare_element_styles(sections)
                     element.resolved_style = style
                     -- The declaration itself is emitted by include_score.
                     register_font_selector(style)
+                end
+
+                if element.measureNumberText then
+                    element.measure_number_style = assert(text_style_definitions[element.measureNumberStyleId], "Unknown text style id: " .. tostring(element.measureNumberStyleId))
+                    register_font_selector(element.measure_number_style)
                 end
             end
         end
@@ -679,6 +687,18 @@ local function print_leading_lyric_hyphen(note, pageSetup)
     local offset_from_cursor = note.leadingLyricHyphenOffset - note.width
 
     tex.sprint(string.format("\\rlap{\\hspace{%fbp}\\raisebox{-%fbp}{%s{%s%s}}}", offset_from_cursor, pageSetup.lyricsVerticalOffset, color, style_font_setup(style), hyphen))
+end
+
+-- A beat number is centered on a point given in em of the neume size, from the
+-- left of the neume and down from its baseline. It takes no space, so it must be
+-- printed right before the neume and does not separate the neume from its marks.
+local function print_measure_number(note)
+    local style = note.measure_number_style
+    local position = note.measureNumberPosition
+    local color = style_color_command(style, "\\textcolor")
+    local text = styled_content(note.measureNumberText, style)
+
+    tex.sprint(string.format("\\rlap{\\hspace{%fem}\\smash{\\raisebox{%fem}{\\makebox[0pt]{%s{%s%s}}}}}", position.x, -position.y, color, style_font_setup(style), text))
 end
 
 local function print_note(note, pageSetup)
@@ -794,6 +814,10 @@ local function print_note(note, pageSetup)
     if note.measureBarLeft and string.match(note.measureBarLeft, "Above$") and note.measureBarLeftOffset then
         local offset = get_mark_offset(note.quantitativeNeume, note.measureBarLeft, note.measureBarLeftOffset)
         tex.sprint(string.format('\\textcolor{byzcolormeasurebar}{\\hspace{%fem}\\raisebox{-%fem}{\\char"%s}}\\hspace{-%fem}', offset.x, offset.y, glyphNameToCodepointMap[note.measureBarLeft], offset.x))
+    end
+
+    if note.measureNumberText then
+        print_measure_number(note)
     end
 
     -- Print the main neume
@@ -1365,7 +1389,7 @@ local function include_score(filename, sectionName)
     tex.sprint(string.format("\\definecolor{byzcolorkoronis}{HTML}{%s}", data.pageSetup.colors.koronis))
     tex.sprint(string.format("\\definecolor{byzcolormartyria}{HTML}{%s}", data.pageSetup.colors.martyria))
     tex.sprint(string.format("\\definecolor{byzcolormeasurebar}{HTML}{%s}", data.pageSetup.colors.measureBar))
-    tex.sprint(string.format("\\definecolor{byzcolormeasurenumber}{HTML}{%s}", data.pageSetup.colors.measureNumber))
+    tex.sprint(string.format("\\definecolor{byzcolormeasurenumber}{HTML}{%s}", data.pageSetup.colors.measureNumber or data.pageSetup.colors.neume))
     tex.sprint(string.format("\\definecolor{byzcolormodekey}{HTML}{%s}", data.pageSetup.colors.modeKey))
     tex.sprint(string.format("\\definecolor{byzcolorneume}{HTML}{%s}", data.pageSetup.colors.neume))
     tex.sprint(string.format("\\definecolor{byzcolornoteindicator}{HTML}{%s}", data.pageSetup.colors.noteIndicator))

@@ -1,0 +1,12 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+PASS | first beat number renders once | 1 occurrence(s) of "4", expected 1
+PASS | second beat number renders once | 1 occurrence(s) of "3", expected 1
+PASS | beat number uses its style's font | 1 occurrence(s) of "4" in fonts matching "Source Serif 4"
+PASS | beat number uses its style's size | 1 occurrence(s) of "4" at 9.536pt +/- 0.010pt
+PASS | beat number uses its style's color | 1 occurrence(s) of "4"; wanted color "0.02353 0.02353 0.02353 rg 0.02353 0.02353 0.02353 RG"
+PASS | beat number is centered on its anchor | offset (-0.577pt, -15.117pt), expected (-0.577pt, -15.117pt) +/- 0.020pt
+PASS | beat number keeps its exported offset | offset (9.460pt, -20.135pt), expected (9.460pt, -20.135pt) +/- 0.020pt
+TOTAL | 7 | 0
+***************
+Compilation 1 of test file completed with exit status 0
