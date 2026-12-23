@@ -313,6 +313,11 @@
   \luastring{#4}, \number#5, \neanes@dim{#6}, \neanes@dim{#7}, \neanes@dim{#8})}%
 }
 
+\NewDocumentCommand \NeanesGlyphScale { m m m m } {%
+  \directlua{neanestest.check_glyph_scale(\luastring{#1},
+  \luastring{#2}, \number#3, tonumber(\luastring{#4}))}%
+}
+
 \NewDocumentCommand \NeanesGlyphColor { m m m } {%
   \begingroup
   \neanes@setcolorop{#3}%
