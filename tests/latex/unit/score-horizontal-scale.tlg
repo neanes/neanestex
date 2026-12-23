@@ -62,6 +62,9 @@ PASS | scaled: transferred bar offset | offset (12.898pt, 0.000pt), expected (12
 PASS | scaled: note takes no space | outer box width 0.000pt, expected 0.000pt +/- 0.010pt
 PASS | scaled line keeps its height | got 18.529pt, expected 18.529pt +/- 0.000pt
 PASS | scaled line keeps its depth | got 18.218pt, expected 18.218pt +/- 0.000pt
-TOTAL | 62 | 0
+PASS | narrower line | horizontal scale 0.980000, expected 0.980000
+PASS | wider line | horizontal scale 1.020000, expected 1.020000
+PASS | unscaled line after a scaled one | horizontal scale 1.000000, expected 1.000000
+TOTAL | 65 | 0
 ***************
 Compilation 1 of test file completed with exit status 0
