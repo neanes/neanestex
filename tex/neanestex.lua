@@ -1045,11 +1045,18 @@ local function print_martyria(martyria, pageSetup)
         tex.sprint(string.format('\\textcolor{byzcolortempo}{\\char"%s}', glyphNameToCodepointMap[martyria.tempoRight]))
     end
 
-    if martyria.measureBarRight then
+    if martyria.measureBarRight and not martyria.measureBarRightIsTransferred then
         print_measure_bar(martyria.measureBarRight, martyria.computedMeasureBarRightOffsetX, martyria.computedMeasureBarRightTrailingSpacing, 0)
     end
 
+    -- close \textcolor{}
     tex.sprint("}")
+
+    -- The exported width leaves out a transferred right measure bar, so it must
+    -- take no space. It still follows the martyria's vertical offset.
+    if martyria.measureBarRight and martyria.measureBarRightIsTransferred then
+        print_transferred_measure_bar(martyria.measureBarRight, martyria.computedMeasureBarRightOffsetX, martyria.computedMeasureBarRightTrailingSpacing)
+    end
 
     if verticalOffset ~= 0 then
         -- Close \raisebox

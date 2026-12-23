@@ -1,0 +1,98 @@
+\input regression-test.tex\relax
+
+% A right measure bar that belongs to the next line is drawn at the end of the
+% martyria without taking space. The score is written here, not exported from a
+% .byzx file, so that both lines differ only in the transferred bar.
+\begin{filecontents*}[overwrite]{martyria-bars.byztex}
+  {
+    "appVersion": "0.5.61",
+    "schemaVersion": 4,
+    "sectionNames": [],
+    "fontVersions": { "Neanes": "1.0.11" },
+    "textStyles": [],
+    "pageSetup": {
+      "lineHeight": 54.72,
+      "martyriaVerticalOffset": 3,
+      "fontFamilies": { "neume": "Neanes" },
+      "fontSizes": { "modeKey": 19.981, "neume": 20 },
+      "lyricsVerticalOffset": 18.15,
+      "lyricsMelismaSpacing": 1.8,
+      "lyricsMelismaThickness": 0.75,
+      "colors": {
+        "accidental": "000000",
+        "breath": "000000",
+        "cross": "000000",
+        "fthora": "000000",
+        "gorgon": "000000",
+        "heteron": "000000",
+        "ison": "000000",
+        "koronis": "000000",
+        "martyria": "112233",
+        "measureBar": "050505",
+        "modeKey": "000000",
+        "neume": "000000",
+        "noteIndicator": "000000",
+        "tempo": "000000"
+      }
+    },
+    "sections": [
+      {
+        "default": true,
+        "lines": [
+          {
+            "elements": [
+              {
+                "type": "martyria",
+                "x": 100,
+                "width": 6.1798,
+                "note": "martyriaNotePa",
+                "rootSign": "martyriaAlphaBelow"
+              }
+            ],
+            "paragraphEnd": true
+          },
+          {
+            "elements": [
+              {
+                "type": "martyria",
+                "x": 100,
+                "width": 6.1798,
+                "note": "martyriaNotePa",
+                "rootSign": "martyriaAlphaBelow",
+                "measureBarRight": "barlineDouble",
+                "measureBarRightIsTransferred": true,
+                "computedMeasureBarRightOffsetX": 1.5,
+                "computedMeasureBarRightTrailingSpacing": 2.6
+              }
+            ],
+            "paragraphEnd": true
+          }
+        ]
+      }
+    ]
+  }
+\end{filecontents*}
+
+\documentclass{article}
+\usepackage{neanestex}
+\usepackage{neanestest}
+
+\NeanesUseBundledNeumeFont
+
+\definecolor{expected-measure-bar}{HTML}{050505}
+
+\begin{document}
+\setbox\neanestestbox=\vbox{\neanesscore{martyria-bars.byztex}{}}
+\NeanesUseBox
+\NeanesGlyphCount{transferred martyria bar renders once}{\NeanesGlyph{barlineDouble}}{1}
+\NeanesGlyphColor{transferred martyria bar uses measure-bar color}
+{\NeanesGlyph{barlineDouble}}{expected-measure-bar}
+\NeanesGlyphSize{transferred martyria bar uses neume size}
+{\NeanesGlyph{barlineDouble}}{20bp}{0.01pt}
+\NeanesGlyphOuterBoxWidth{martyria without a bar}
+{\NeanesGlyph{martyriaNotePa}}{1}{0pt}{0.01pt}
+\NeanesGlyphOuterBoxWidth{transferred bar adds no width to the martyria}
+{\NeanesGlyph{martyriaNotePa}}{2}{0pt}{0.01pt}
+\NeanesGlyphOffset{transferred bar follows the martyria on its baseline}
+{\NeanesGlyph{martyriaNotePa}}{2}{\NeanesGlyph{barlineDouble}}{1}{10.319pt}{0pt}{0.02pt}
+\end{document}
