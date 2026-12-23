@@ -1,0 +1,11 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+PASS | transferred martyria bar renders once | 1 occurrence(s) of "", expected 1
+PASS | transferred martyria bar uses measure-bar color | 1 occurrence(s) of ""; wanted color "0.01962 0.01962 0.01962 rg 0.01962 0.01962 0.01962 RG"
+PASS | transferred martyria bar uses neume size | 1 occurrence(s) of "" at 20.075pt +/- 0.010pt
+PASS | martyria without a bar | outer box width 0.000pt, expected 0.000pt +/- 0.010pt
+PASS | transferred bar adds no width to the martyria | outer box width 0.000pt, expected 0.000pt +/- 0.010pt
+PASS | transferred bar follows the martyria on its baseline | offset (10.319pt, 0.000pt), expected (10.319pt, 0.000pt) +/- 0.020pt
+TOTAL | 6 | 0
+***************
+Compilation 1 of test file completed with exit status 0

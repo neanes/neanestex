@@ -10,7 +10,7 @@ local err, warn, info, log = luatexbase.provides_module({
     license = "GPL-3.0",
 })
 
-local schema_version = 3
+local schema_version = 4
 -- Schema changes
 -- 1 to 2: Positive lyricsVerticalOffset now moves lyrics down, making it consistent with other offsets in the schema
 -- 2 to 3: Text typography moved to an interned table of fully resolved text
@@ -26,6 +26,9 @@ local schema_version = 3
 -- Score lines may preserve the paragraph boundaries used by Neanes during
 -- Knuth-Plass layout. The field is optional for compatibility with older v3
 -- exports.
+-- 3 to 4: Beat numbers are text in a text style (measureNumberText,
+-- measureNumberPosition and measureNumberStyleId) instead of a glyph name with
+-- an offset and a color in page setup.
 
 local lualibs = require("lualibs")
 local json = utilities.json
@@ -329,6 +332,10 @@ local function load_text_styles(data)
     end
 end
 
+local function get_text_style(style_id)
+    return assert(text_style_definitions[style_id], "Unknown text style id: " .. tostring(style_id))
+end
+
 local function get_legacy_text_style(style_id)
     return text_style_definitions[style_id] or text_style_definitions[DEFAULT_TEXT_STYLE_ID] or {}
 end
@@ -546,6 +553,12 @@ local function style_font_setup(style)
     return string.format("\\fontsize{%fbp}{%fbp}", size, size * 1.2)
 end
 
+-- Content in a text style's color, size and font, for text that is positioned
+-- by its element geometry.
+local function styled_text(content, style)
+    return string.format("%s{%s%s}", style_color_command(style, "\\textcolor"), style_font_setup(style), styled_content(content, style))
+end
+
 -- Neanes applies paragraph-style line height only to non-inline text boxes.
 local function text_box_font_setup(style)
     local line_height = style.lineHeight
@@ -591,7 +604,7 @@ local function resolve_element_style(element)
         return legacy_element_style(element, prefix, legacy_style_id)
     end
 
-    return assert(text_style_definitions[style_id], "Unknown schema v3 text style id: " .. tostring(style_id))
+    return get_text_style(style_id)
 end
 
 -- Resolve every styled element once, before anything is printed, and cache the
@@ -612,6 +625,11 @@ local function prepare_element_styles(sections)
                     element.resolved_style = style
                     -- The declaration itself is emitted by include_score.
                     register_font_selector(style)
+                end
+
+                if element.measureNumberText then
+                    element.measure_number_style = get_text_style(element.measureNumberStyleId)
+                    register_font_selector(element.measure_number_style)
                 end
             end
         end
@@ -673,12 +691,20 @@ local function print_leading_lyric_hyphen(note, pageSetup)
         return
     end
 
-    local style = note.resolved_style
-    local color = style_color_command(style, "\\textcolor")
-    local hyphen = styled_content("-", style)
     local offset_from_cursor = note.leadingLyricHyphenOffset - note.width
 
-    tex.sprint(string.format("\\rlap{\\hspace{%fbp}\\raisebox{-%fbp}{%s{%s%s}}}", offset_from_cursor, pageSetup.lyricsVerticalOffset, color, style_font_setup(style), hyphen))
+    tex.sprint(string.format("\\rlap{\\hspace{%fbp}\\raisebox{-%fbp}{%s}}", offset_from_cursor, pageSetup.lyricsVerticalOffset, styled_text("-", note.resolved_style)))
+end
+
+-- A beat number is centered on a point given in em of the neume size, from the
+-- left of the neume and down from its baseline. Print it right before the neume:
+-- the cursor is then at the neume's left edge, and nothing comes between the
+-- neume and the marks the font attaches to it. It takes no space.
+local function print_measure_number(note)
+    local position = note.measureNumberPosition
+    local text = styled_text(note.measureNumberText, note.measure_number_style)
+
+    tex.sprint(string.format("\\rlap{\\hspace{%fem}\\smash{\\raisebox{%fem}{\\makebox[0pt]{%s}}}}", position.x, -position.y, text))
 end
 
 local function print_note(note, pageSetup)
@@ -794,6 +820,10 @@ local function print_note(note, pageSetup)
     if note.measureBarLeft and string.match(note.measureBarLeft, "Above$") and note.measureBarLeftOffset then
         local offset = get_mark_offset(note.quantitativeNeume, note.measureBarLeft, note.measureBarLeftOffset)
         tex.sprint(string.format('\\textcolor{byzcolormeasurebar}{\\hspace{%fem}\\raisebox{-%fem}{\\char"%s}}\\hspace{-%fem}', offset.x, offset.y, glyphNameToCodepointMap[note.measureBarLeft], offset.x))
+    end
+
+    if note.measureNumberText then
+        print_measure_number(note)
     end
 
     -- Print the main neume
@@ -1015,11 +1045,18 @@ local function print_martyria(martyria, pageSetup)
         tex.sprint(string.format('\\textcolor{byzcolortempo}{\\char"%s}', glyphNameToCodepointMap[martyria.tempoRight]))
     end
 
-    if martyria.measureBarRight then
+    if martyria.measureBarRight and not martyria.measureBarRightIsTransferred then
         print_measure_bar(martyria.measureBarRight, martyria.computedMeasureBarRightOffsetX, martyria.computedMeasureBarRightTrailingSpacing, 0)
     end
 
+    -- close \textcolor{}
     tex.sprint("}")
+
+    -- The exported width leaves out a transferred right measure bar, so it must
+    -- take no space. It still follows the martyria's vertical offset.
+    if martyria.measureBarRight and martyria.measureBarRightIsTransferred then
+        print_transferred_measure_bar(martyria.measureBarRight, martyria.computedMeasureBarRightOffsetX, martyria.computedMeasureBarRightTrailingSpacing)
+    end
 
     if verticalOffset ~= 0 then
         -- Close \raisebox
@@ -1047,15 +1084,11 @@ local function print_tempo(tempo, pageSetup)
 end
 
 local function print_drop_cap(dropCap, pageSetup)
-    local style = dropCap.resolved_style
-    local color = style_color_command(style, "\\textcolor")
-    local content = styled_content(dropCap.content, style)
-
     local verticalAdjustment = dropCap.verticalAdjustment and dropCap.verticalAdjustment or 0
 
     tex.sprint("\\mbox{")
     tex.sprint(string.format("\\hspace{%fbp}", dropCap.x))
-    tex.sprint(string.format("\\raisebox{-%fbp}{{%s{%s%s}}}", pageSetup.lyricsVerticalOffset + verticalAdjustment, color, style_font_setup(style), content))
+    tex.sprint(string.format("\\raisebox{-%fbp}{{%s}}", pageSetup.lyricsVerticalOffset + verticalAdjustment, styled_text(dropCap.content, dropCap.resolved_style)))
     tex.sprint(string.format("\\hspace{-%fbp}", dropCap.width))
     tex.sprint(string.format("\\hspace{%fbp}", -dropCap.x))
     tex.sprint("}")
@@ -1365,7 +1398,8 @@ local function include_score(filename, sectionName)
     tex.sprint(string.format("\\definecolor{byzcolorkoronis}{HTML}{%s}", data.pageSetup.colors.koronis))
     tex.sprint(string.format("\\definecolor{byzcolormartyria}{HTML}{%s}", data.pageSetup.colors.martyria))
     tex.sprint(string.format("\\definecolor{byzcolormeasurebar}{HTML}{%s}", data.pageSetup.colors.measureBar))
-    tex.sprint(string.format("\\definecolor{byzcolormeasurenumber}{HTML}{%s}", data.pageSetup.colors.measureNumber))
+    -- Only the glyph beat numbers of schema 3 and older use this color.
+    tex.sprint(string.format("\\definecolor{byzcolormeasurenumber}{HTML}{%s}", data.pageSetup.colors.measureNumber or data.pageSetup.colors.neume))
     tex.sprint(string.format("\\definecolor{byzcolormodekey}{HTML}{%s}", data.pageSetup.colors.modeKey))
     tex.sprint(string.format("\\definecolor{byzcolorneume}{HTML}{%s}", data.pageSetup.colors.neume))
     tex.sprint(string.format("\\definecolor{byzcolornoteindicator}{HTML}{%s}", data.pageSetup.colors.noteIndicator))
