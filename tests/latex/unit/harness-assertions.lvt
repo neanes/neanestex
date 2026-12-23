@@ -3,6 +3,7 @@
 \documentclass{article}
 \usepackage{xcolor}
 \usepackage{fontspec}
+\usepackage{graphicx}
 % This document only builds a box, so the kernel's final \clearpage has no
 % page to ship.  The harness records assertions later, in enddocument/end.
 \AddToHook{enddocument/afterlastpage}[neanestest/no-page-check]{%
@@ -66,6 +67,19 @@
 \NeanesGlyphCount{global occurrence count}{U}{2}
 \NeanesGlyphOffset{positioned occurrence keeps global index}
 {U}{2}{V}{1}{0pt}{0pt}{0.01pt}
+
+\setbox\neanestestbox=\vbox{%
+  \noindent\rlap{P}\hspace{10pt}%
+  \scalebox{2}[1]{\rlap{\hspace{3pt}Q}\hspace{4pt}\scalebox{0.5}[1]{\hspace{6pt}R}}%
+  \rlap{S}\par
+}
+\NeanesUseBox
+\NeanesGlyphScale{unscaled glyph}{P}{1}{1}
+\NeanesGlyphScale{scaled glyph}{Q}{1}{2}
+\NeanesGlyphScale{nested scales multiply}{R}{1}{1}
+\NeanesGlyphScale{scale ends with its box}{S}{1}{1}
+\NeanesGlyphOffset{scaled position}{P}{1}{Q}{1}{16pt}{0pt}{0.01pt}
+\NeanesGlyphOffset{nested scaled position}{P}{1}{R}{1}{24pt}{0pt}{0.01pt}
 
 \setbox\neanestestbox=\vbox{Refilled box.}
 \directlua{%

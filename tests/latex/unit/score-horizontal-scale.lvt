@@ -1,0 +1,194 @@
+\input regression-test.tex\relax
+
+% A line with a horizontalScale draws its notes, martyriae, and tempos narrower
+% or wider. The scale is far beyond what Neanes exports, so that an element that
+% misses it cannot pass. The unscaled score is the same file without the field.
+\begin{filecontents*}[overwrite]{scaled.byztex}
+  {
+    "appVersion": "0.5.61",
+    "schemaVersion": 4,
+    "sectionNames": [],
+    "fontVersions": { "Neanes": "1.0.11" },
+    "textStyles": [
+      {
+        "id": "text",
+        "alignment": "left",
+        "fontFamily": "Source Serif 4",
+        "fontSize": 12,
+        "fontStyle": "Regular",
+        "postscriptName": "SourceSerif4-Regular",
+        "color": "334455",
+        "strokeWidth": 0,
+        "strokeColor": "currentcolor",
+        "lineHeight": "normal",
+        "textDecoration": "none",
+        "fontFeatures": {}
+      }
+    ],
+    "pageSetup": {
+      "lineHeight": 54.72,
+      "martyriaVerticalOffset": 3,
+      "fontFamilies": { "neume": "Neanes" },
+      "fontSizes": { "modeKey": 19.981, "neume": 20 },
+      "lyricsVerticalOffset": 18.15,
+      "lyricsMelismaSpacing": 1.8,
+      "lyricsMelismaThickness": 0.75,
+      "colors": {
+        "accidental": "000000",
+        "breath": "000000",
+        "cross": "000000",
+        "fthora": "000000",
+        "gorgon": "020202",
+        "heteron": "000000",
+        "ison": "000000",
+        "koronis": "000000",
+        "martyria": "112233",
+        "measureBar": "050505",
+        "modeKey": "000000",
+        "neume": "000000",
+        "noteIndicator": "000000",
+        "tempo": "000000"
+      }
+    },
+    "sections": [
+      {
+        "default": true,
+        "lines": [
+          {
+            "horizontalScale": 1.25,
+            "elements": [
+              {
+                "type": "dropcap",
+                "x": 0,
+                "width": 15.4,
+                "content": "DE",
+                "styleId": "text"
+              },
+              {
+                "type": "note",
+                "x": 40,
+                "width": 29.77,
+                "quantitativeNeume": "ison",
+                "gorgon": "gorgonAbove",
+                "gorgonOffset": { "x": 0.5, "y": -0.2 },
+                "measureBarRight": "barlineSingle",
+                "computedMeasureBarRightTrailingSpacing": 2,
+                "lyrics": "A",
+                "lyricsLeftAlign": true,
+                "lyricsHorizontalOffset": 4,
+                "lyricsStyleId": "text",
+                "isHyphen": true,
+                "melismaWidth": 30,
+                "hyphenOffsets": [10, 20]
+              },
+              {
+                "type": "textbox",
+                "x": 80,
+                "width": 20,
+                "height": 20,
+                "inline": true,
+                "content": "BC",
+                "styleId": "text"
+              },
+              {
+                "type": "martyria",
+                "x": 100,
+                "width": 6.1798,
+                "note": "martyriaNotePa",
+                "rootSign": "martyriaAlphaBelow",
+                "measureBarRight": "barlineDouble",
+                "measureBarRightIsTransferred": true,
+                "computedMeasureBarRightOffsetX": 1.5,
+                "computedMeasureBarRightTrailingSpacing": 2.6
+              },
+              {
+                "type": "tempo",
+                "x": 200,
+                "width": 20,
+                "neume": "agogiMetria"
+              }
+            ],
+            "paragraphEnd": true
+          }
+        ]
+      }
+    ]
+  }
+\end{filecontents*}
+
+\documentclass{article}
+\usepackage{neanestex}
+\usepackage{neanestest}
+
+\NeanesUseBundledNeumeFont
+
+\begin{luacode*}
+  local function write_score(filename, replacement)
+  local input = assert(io.open("scaled.byztex"))
+  local score, count = input:read("a"):gsub('"horizontalScale": 1.25,', replacement)
+  input:close()
+  assert(count == 1)
+  local output = assert(io.open(filename, "w"))
+  output:write(score)
+  output:close()
+  end
+  write_score("missing-scale.byztex", "")
+  write_score("scale-of-one.byztex", '"horizontalScale": 1,')
+\end{luacode*}
+
+\newdimen\unscaledheight
+\newdimen\unscaleddepth
+
+% #1 = label, #2 = scale, #3 = the same scale in quarters, for \dimexpr
+\NewDocumentCommand \CheckLine { m m m } {%
+  \NeanesGlyphScale{#1: note}{\NeanesGlyph{ison}}{1}{#2}
+  \NeanesGlyphScale{#1: gorgon}{\NeanesGlyph{gorgonAbove}}{1}{#2}
+  \NeanesGlyphScale{#1: measure bar}{\NeanesGlyph{barlineSingle}}{1}{#2}
+  \NeanesGlyphScale{#1: lyrics}{A}{1}{#2}
+  \NeanesGlyphScale{#1: hyphen}{-}{2}{#2}
+  \NeanesGlyphScale{#1: martyria}{\NeanesGlyph{martyriaNotePa}}{1}{#2}
+  \NeanesGlyphScale{#1: transferred bar}{\NeanesGlyph{barlineDouble}}{1}{#2}
+  \NeanesGlyphScale{#1: tempo}{\NeanesGlyph{agogiMetria}}{1}{#2}
+  \NeanesGlyphScale{#1: drop cap is not scaled}{D}{1}{1}
+  \NeanesGlyphScale{#1: text box is not scaled}{B}{1}{1}
+  % An element keeps its exported x whatever the scale of the ones before it.
+  \NeanesGlyphOffset{#1: note position}
+  {D}{1}{\NeanesGlyph{ison}}{1}{40bp}{-18.218pt}{0.02pt}
+  \NeanesGlyphOffset{#1: martyria position}
+  {D}{1}{\NeanesGlyph{martyriaNotePa}}{1}{100bp}{-15.207pt}{0.02pt}
+  \NeanesGlyphOffset{#1: tempo position}
+  {D}{1}{\NeanesGlyph{agogiMetria}}{1}{200bp}{-18.218pt}{0.02pt}
+  % Everything inside an element moves with its scale.
+  \NeanesGlyphOffset{#1: gorgon offset}
+  {\NeanesGlyph{ison}}{1}{\NeanesGlyph{gorgonAbove}}{1}{24.170pt*#3/4}{1.907pt}{0.02pt}
+  \NeanesGlyphOffset{#1: measure bar offset}
+  {\NeanesGlyph{ison}}{1}{\NeanesGlyph{barlineSingle}}{1}{29.229pt*#3/4}{0pt}{0.02pt}
+  \NeanesGlyphOffset{#1: lyrics offset}
+  {\NeanesGlyph{ison}}{1}{A}{1}{4bp*#3/4}{18.218pt}{0.02pt}
+  \NeanesGlyphOffset{#1: first hyphen offset}{A}{1}{-}{1}{18.035pt*#3/4}{0pt}{0.02pt}
+  \NeanesGlyphOffset{#1: second hyphen offset}{A}{1}{-}{2}{28.073pt*#3/4}{0pt}{0.02pt}
+  \NeanesGlyphOffset{#1: transferred bar offset}
+  {\NeanesGlyph{martyriaNotePa}}{1}{\NeanesGlyph{barlineDouble}}{1}{10.319pt*#3/4}{0pt}{0.02pt}
+  \NeanesGlyphOuterBoxWidth{#1: note takes no space}
+  {\NeanesGlyph{ison}}{1}{0pt}{0.01pt}
+}
+
+\begin{document}
+\setbox\neanestestbox=\vbox{\neanesscore{missing-scale.byztex}{}}
+\NeanesUseBox
+\CheckLine{missing scale}{1}{4}
+\unscaledheight=\ht\neanestestbox
+\unscaleddepth=\dp\neanestestbox
+
+\setbox\neanestestbox=\vbox{\neanesscore{scale-of-one.byztex}{}}
+\NeanesUseBox
+\CheckLine{scale of one}{1}{4}
+
+\setbox\neanestestbox=\vbox{\neanesscore{scaled.byztex}{}}
+\NeanesUseBox
+\CheckLine{scaled}{1.25}{5}
+\NeanesCheckDim{scaled line keeps its height}
+{\ht\neanestestbox}{\unscaledheight}{0pt}
+\NeanesCheckDim{scaled line keeps its depth}
+{\dp\neanestestbox}{\unscaleddepth}{0pt}
+\end{document}

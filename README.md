@@ -51,3 +51,9 @@ You can then insert a single section of a larger score into your document.
 ```
 
 Note that you may place a section name on a text box even if you choose not to export those elements. The exported file will still correctly generate the sections.
+
+### Glyph Scaling
+
+Neanes has an optional Glyph Scaling setting that draws the neumes and lyrics on each line slightly narrower or wider, without changing their height. When it is on, each scaled line in the `.byztex` file has a `horizontalScale`, where `1.02` means 2% wider. A line without this field is not scaled. The scale applies to everything in the line's notes, martyriæ and tempos, but not to drop caps, mode keys or text boxes.
+
+NeanesTeX applies the scale by itself, so there is nothing to set in your document. Versions of NeanesTeX that do not support `horizontalScale` ignore it: each element is still in the right position, but is drawn at its normal width.

@@ -125,6 +125,7 @@ Glyph and content assertions read the same snapshot, which covers
 - `\NeanesGlyphFont`, `\NeanesGlyphFontNot`, and `\NeanesGlyphSize`
 - `\NeanesGlyphCount`, `\NeanesGlyphOuterBoxWidth`, and `\NeanesGlyphOffset`
 - `\NeanesRuleSize` and `\NeanesGlyphXRange`
+- `\NeanesGlyphScale`
 - `\NeanesGlyphColor`
 - `\NeanesAnyGlyph` and `\NeanesNoGlyphSmaller`
 - `\NeanesFontFeatures`, `\NeanesFontScript`, `\NeanesPdfLiteral`, and
@@ -153,6 +154,10 @@ following element at its exported position. Positive `y` is downward, matching
 LuaTeX's box-shift convention. `\NeanesGlyphCount` is the corresponding presence
 and multiplicity assertion. `\NeanesGlyphOuterBoxWidth` addresses the direct child
 box containing a glyph, making zero-width overlays testable across score lines.
+
+Glyph positions include the horizontal scale of an enclosing `\scalebox{k}[1]`,
+so offsets on a scaled line are the drawn ones. `\NeanesGlyphScale` asserts the
+scale itself. Any other PDF matrix makes `\NeanesUseBox` fail.
 
 ## Deferred page assertions
 

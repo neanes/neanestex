@@ -707,9 +707,26 @@ local function print_measure_number(note)
     tex.sprint(string.format("\\rlap{\\hspace{%fem}\\smash{\\raisebox{%fem}{\\makebox[0pt]{%s}}}}", position.x, -position.y, text))
 end
 
-local function print_note(note, pageSetup)
+-- Neanes can draw the notes, martyriae, and tempos of a line slightly narrower
+-- or wider, without changing their height. An element's exported x is already
+-- its drawn position, but its width and everything measured inside it are
+-- unscaled, so the scale applies to all the content after the move to x.
+local function open_horizontal_scale(scale)
+    if scale ~= 1 then
+        tex.sprint(string.format("\\scalebox{%f}[1]{", scale))
+    end
+end
+
+local function close_horizontal_scale(scale)
+    if scale ~= 1 then
+        tex.sprint("}")
+    end
+end
+
+local function print_note(note, pageSetup, horizontal_scale)
     tex.sprint("\\mbox{")
     tex.sprint(string.format("\\hspace{%fbp}", note.x))
+    open_horizontal_scale(horizontal_scale)
     tex.sprint(string.format("\\makebox[%fbp]{\\textcolor{byzcolorneume}{\\fontsize{\\byzneumesize}{\\baselineskip}\\byzneumefont", note.width))
 
     if note.measureBarLeft and not string.match(note.measureBarLeft, "Above$") then
@@ -971,15 +988,17 @@ local function print_note(note, pageSetup)
     end
 
     tex.sprint(string.format("\\hspace{-%fbp}", note.width))
+    close_horizontal_scale(horizontal_scale)
     tex.sprint(string.format("\\hspace{%fbp}", -note.x))
 
     -- close \mbox{}
     tex.sprint("}")
 end
 
-local function print_martyria(martyria, pageSetup)
+local function print_martyria(martyria, pageSetup, horizontal_scale)
     tex.sprint("\\mbox{")
     tex.sprint(string.format("\\hspace{%fbp}", martyria.x))
+    open_horizontal_scale(horizontal_scale)
 
     local verticalOffset = (pageSetup.martyriaVerticalOffset or 0) + (martyria.verticalOffset or 0)
 
@@ -1064,13 +1083,15 @@ local function print_martyria(martyria, pageSetup)
     end
 
     tex.sprint(string.format("\\hspace{-%fbp}", martyria.width))
+    close_horizontal_scale(horizontal_scale)
     tex.sprint(string.format("\\hspace{%fbp}", -martyria.x))
     tex.sprint("}")
 end
 
-local function print_tempo(tempo, pageSetup)
+local function print_tempo(tempo, pageSetup, horizontal_scale)
     tex.sprint("\\mbox{")
     tex.sprint(string.format("\\hspace{%fbp}", tempo.x))
+    open_horizontal_scale(horizontal_scale)
     tex.sprint(string.format("\\textcolor{byzcolortempo}{\\fontsize{\\byzneumesize}{\\baselineskip}\\byzneumefont"))
 
     tex.sprint(string.format('\\char"%s', glyphNameToCodepointMap[tempo.neume]))
@@ -1078,6 +1099,7 @@ local function print_tempo(tempo, pageSetup)
     -- end \textcolor
     tex.sprint("}")
     tex.sprint(string.format("\\hspace{-%fbp}", tempo.width))
+    close_horizontal_scale(horizontal_scale)
     tex.sprint(string.format("\\hspace{%fbp}", -tempo.x))
     -- end \mbox
     tex.sprint("}")
@@ -1416,15 +1438,18 @@ local function include_score(filename, sectionName)
                     tex.sprint("\\noindent")
                 end
 
+                -- Drop caps, mode keys, and text boxes are never scaled.
+                local horizontal_scale = line.horizontalScale or 1
+
                 for _, element in ipairs(line.elements) do
                     if element.type == "note" then
-                        print_note(element, data.pageSetup)
+                        print_note(element, data.pageSetup, horizontal_scale)
                     end
                     if element.type == "martyria" then
-                        print_martyria(element, data.pageSetup)
+                        print_martyria(element, data.pageSetup, horizontal_scale)
                     end
                     if element.type == "tempo" then
-                        print_tempo(element, data.pageSetup)
+                        print_tempo(element, data.pageSetup, horizontal_scale)
                     end
                     if element.type == "dropcap" then
                         print_drop_cap(element, data.pageSetup)

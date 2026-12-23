@@ -44,6 +44,7 @@ local DISC_ID = node.id("disc")
 local WHATSIT_ID = node.id("whatsit")
 
 local SPECIAL_SUB, COLORSTACK_SUB, PDF_LITERAL_SUB
+local PDF_SAVE_SUB, PDF_SETMATRIX_SUB, PDF_RESTORE_SUB
 for id, name in pairs(node.whatsits()) do
     if name == "special" then
         SPECIAL_SUB = id
@@ -51,9 +52,16 @@ for id, name in pairs(node.whatsits()) do
         COLORSTACK_SUB = id
     elseif name == "pdf_literal" then
         PDF_LITERAL_SUB = id
+    elseif name == "pdf_save" then
+        PDF_SAVE_SUB = id
+    elseif name == "pdf_setmatrix" then
+        PDF_SETMATRIX_SUB = id
+    elseif name == "pdf_restore" then
+        PDF_RESTORE_SUB = id
     end
 end
 assert(SPECIAL_SUB and COLORSTACK_SUB and PDF_LITERAL_SUB, "neanestest: whatsit subtypes not found")
+assert(PDF_SAVE_SUB and PDF_SETMATRIX_SUB and PDF_RESTORE_SUB, "neanestest: PDF matrix whatsit subtypes not found")
 
 -- A private key in a box node's properties table points at the snapshot taken
 -- from that exact box. Refilling the register creates a new box node without
@@ -149,6 +157,26 @@ local function luacolor_attribute()
     return package and package.getattribute and package.getattribute()
 end
 
+-- The horizontal part of the PDF matrix, as set by \scalebox: the x of a point
+-- is `scale * x + shift`. A matrix that does more than scale horizontally is an
+-- error, because the recorded positions would be wrong.
+local function apply_matrix(n, state, place)
+    if n.subtype == PDF_SAVE_SUB then
+        table.insert(state.matrices, state.matrix)
+    elseif n.subtype == PDF_RESTORE_SUB then
+        state.matrix = assert(table.remove(state.matrices), "neanestest: PDF restore without a save")
+    elseif n.subtype == PDF_SETMATRIX_SUB then
+        local a, b, c, d = n.data:match("^%s*(%S+)%s+(%S+)%s+(%S+)%s+(%S+)%s*$")
+        a = tonumber(a)
+        assert(a and tonumber(b) == 0 and tonumber(c) == 0 and tonumber(d) == 1, "neanestest: unsupported PDF matrix " .. n.data)
+
+        -- The matrix applies about the point where it is set.
+        local x = place and place.x or 0
+        local outer = state.matrix
+        state.matrix = { scale = outer.scale * a, shift = outer.shift + outer.scale * x * (1 - a) }
+    end
+end
+
 -- Fold one node into the snapshot.  `place` carries the glyph's position within
 -- its top-level line, and is nil wherever coordinates are not defined.
 local function collect(n, out, state, place)
@@ -159,6 +187,7 @@ local function collect(n, out, state, place)
             font = fname,
             font_id = n.font,
             size = fsize,
+            scale = state.matrix.scale,
             color = state.color,
             color_attribute = state.attribute and node.has_attribute(n, state.attribute) or nil,
         }
@@ -169,7 +198,7 @@ local function collect(n, out, state, place)
             -- horizontal list; one dropped straight into a vertical list still
             -- belongs to the line and its enclosing box.
             if place.x then
-                glyph.x = place.x + (n.xoffset or 0)
+                glyph.x = state.matrix.scale * (place.x + (n.xoffset or 0)) + state.matrix.shift
                 glyph.y = place.y + (n.yoffset or 0)
             end
         end
@@ -208,6 +237,8 @@ local function collect(n, out, state, place)
             elseif n.command == 2 then
                 state.color = table.remove(state.stack) or ""
             end
+        else
+            apply_matrix(n, state, place)
         end
     end
 end
@@ -285,7 +316,7 @@ function M.use_box(boxnum)
     assert(b, "neanestest: box " .. boxnum .. " is void")
 
     local out = { glyphs = {}, text = {}, specials = {}, colors = {}, literals = {}, rules = {} }
-    local state = { color = "", stack = {}, attribute = luacolor_attribute() }
+    local state = { color = "", stack = {}, matrix = { scale = 1, shift = 0 }, matrices = {}, attribute = luacolor_attribute() }
     local trace = {}
     local line = 0
 
@@ -787,6 +818,17 @@ function M.check_glyph_outer_box_width(name, char, occurrence, expected, tol)
 
     local width = glyph.outer_box_width
     record(math.abs(width - expected) <= tol, name, string.format("outer box width %s, expected %s +/- %s", sp2pt(width), sp2pt(expected), sp2pt(tol)))
+end
+
+-- The horizontal scale a glyph is drawn at, 1 when no PDF matrix applies.
+function M.check_glyph_scale(name, char, occurrence, expected)
+    local glyph, count, missing_field = find_occurrence(char, occurrence, "scale")
+    if not glyph then
+        record(false, name, occurrence_failure(char, occurrence, count, missing_field))
+        return
+    end
+
+    record(math.abs(glyph.scale - expected) <= 0.000001, name, string.format("horizontal scale %.6f, expected %.6f", glyph.scale, expected))
 end
 
 -- Compare the origins of two addressed glyph occurrences on the same line.

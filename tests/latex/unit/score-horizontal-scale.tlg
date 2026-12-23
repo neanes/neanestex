@@ -1,0 +1,67 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+PASS | missing scale: note | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: gorgon | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: measure bar | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: lyrics | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: hyphen | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: martyria | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: transferred bar | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: tempo | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: drop cap is not scaled | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: text box is not scaled | horizontal scale 1.000000, expected 1.000000
+PASS | missing scale: note position | offset (40.151pt, -18.218pt), expected (40.150pt, -18.218pt) +/- 0.020pt
+PASS | missing scale: martyria position | offset (100.371pt, -15.207pt), expected (100.375pt, -15.207pt) +/- 0.020pt
+PASS | missing scale: tempo position | offset (200.746pt, -18.218pt), expected (200.750pt, -18.218pt) +/- 0.020pt
+PASS | missing scale: gorgon offset | offset (24.170pt, 1.907pt), expected (24.170pt, 1.907pt) +/- 0.020pt
+PASS | missing scale: measure bar offset | offset (29.229pt, 0.000pt), expected (29.229pt, 0.000pt) +/- 0.020pt
+PASS | missing scale: lyrics offset | offset (4.010pt, 18.218pt), expected (4.015pt, 18.218pt) +/- 0.020pt
+PASS | missing scale: first hyphen offset | offset (18.035pt, 0.000pt), expected (18.035pt, 0.000pt) +/- 0.020pt
+PASS | missing scale: second hyphen offset | offset (28.073pt, 0.000pt), expected (28.073pt, 0.000pt) +/- 0.020pt
+PASS | missing scale: transferred bar offset | offset (10.319pt, 0.000pt), expected (10.319pt, 0.000pt) +/- 0.020pt
+PASS | missing scale: note takes no space | outer box width 0.000pt, expected 0.000pt +/- 0.010pt
+PASS | scale of one: note | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: gorgon | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: measure bar | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: lyrics | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: hyphen | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: martyria | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: transferred bar | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: tempo | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: drop cap is not scaled | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: text box is not scaled | horizontal scale 1.000000, expected 1.000000
+PASS | scale of one: note position | offset (40.151pt, -18.218pt), expected (40.150pt, -18.218pt) +/- 0.020pt
+PASS | scale of one: martyria position | offset (100.371pt, -15.207pt), expected (100.375pt, -15.207pt) +/- 0.020pt
+PASS | scale of one: tempo position | offset (200.746pt, -18.218pt), expected (200.750pt, -18.218pt) +/- 0.020pt
+PASS | scale of one: gorgon offset | offset (24.170pt, 1.907pt), expected (24.170pt, 1.907pt) +/- 0.020pt
+PASS | scale of one: measure bar offset | offset (29.229pt, 0.000pt), expected (29.229pt, 0.000pt) +/- 0.020pt
+PASS | scale of one: lyrics offset | offset (4.010pt, 18.218pt), expected (4.015pt, 18.218pt) +/- 0.020pt
+PASS | scale of one: first hyphen offset | offset (18.035pt, 0.000pt), expected (18.035pt, 0.000pt) +/- 0.020pt
+PASS | scale of one: second hyphen offset | offset (28.073pt, 0.000pt), expected (28.073pt, 0.000pt) +/- 0.020pt
+PASS | scale of one: transferred bar offset | offset (10.319pt, 0.000pt), expected (10.319pt, 0.000pt) +/- 0.020pt
+PASS | scale of one: note takes no space | outer box width 0.000pt, expected 0.000pt +/- 0.010pt
+PASS | scaled: note | horizontal scale 1.250000, expected 1.250000
+PASS | scaled: gorgon | horizontal scale 1.250000, expected 1.250000
+PASS | scaled: measure bar | horizontal scale 1.250000, expected 1.250000
+PASS | scaled: lyrics | horizontal scale 1.250000, expected 1.250000
+PASS | scaled: hyphen | horizontal scale 1.250000, expected 1.250000
+PASS | scaled: martyria | horizontal scale 1.250000, expected 1.250000
+PASS | scaled: transferred bar | horizontal scale 1.250000, expected 1.250000
+PASS | scaled: tempo | horizontal scale 1.250000, expected 1.250000
+PASS | scaled: drop cap is not scaled | horizontal scale 1.000000, expected 1.000000
+PASS | scaled: text box is not scaled | horizontal scale 1.000000, expected 1.000000
+PASS | scaled: note position | offset (40.152pt, -18.218pt), expected (40.150pt, -18.218pt) +/- 0.020pt
+PASS | scaled: martyria position | offset (100.371pt, -15.207pt), expected (100.375pt, -15.207pt) +/- 0.020pt
+PASS | scaled: tempo position | offset (200.746pt, -18.218pt), expected (200.750pt, -18.218pt) +/- 0.020pt
+PASS | scaled: gorgon offset | offset (30.213pt, 1.907pt), expected (30.212pt, 1.907pt) +/- 0.020pt
+PASS | scaled: measure bar offset | offset (36.536pt, 0.000pt), expected (36.536pt, 0.000pt) +/- 0.020pt
+PASS | scaled: lyrics offset | offset (5.012pt, 18.218pt), expected (5.019pt, 18.218pt) +/- 0.020pt
+PASS | scaled: first hyphen offset | offset (22.544pt, 0.000pt), expected (22.544pt, 0.000pt) +/- 0.020pt
+PASS | scaled: second hyphen offset | offset (35.091pt, 0.000pt), expected (35.091pt, 0.000pt) +/- 0.020pt
+PASS | scaled: transferred bar offset | offset (12.898pt, 0.000pt), expected (12.899pt, 0.000pt) +/- 0.020pt
+PASS | scaled: note takes no space | outer box width 0.000pt, expected 0.000pt +/- 0.010pt
+PASS | scaled line keeps its height | got 18.529pt, expected 18.529pt +/- 0.000pt
+PASS | scaled line keeps its depth | got 18.218pt, expected 18.218pt +/- 0.000pt
+TOTAL | 62 | 0
+***************
+Compilation 1 of test file completed with exit status 0

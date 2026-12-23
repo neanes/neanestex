@@ -25,8 +25,14 @@ PASS | shortstack vertical position | offset (0.000pt, 10.050pt), expected (0.00
 PASS | parbox vertical position | offset (0.000pt, 14.000pt), expected (0.000pt, 14.000pt) +/- 0.010pt
 PASS | global occurrence count | 2 occurrence(s) of "U", expected 2
 PASS | positioned occurrence keeps global index | offset (0.000pt, 0.000pt), expected (0.000pt, 0.000pt) +/- 0.010pt
+PASS | unscaled glyph | horizontal scale 1.000000, expected 1.000000
+PASS | scaled glyph | horizontal scale 2.000000, expected 2.000000
+PASS | nested scales multiply | horizontal scale 1.000000, expected 1.000000
+PASS | scale ends with its box | horizontal scale 1.000000, expected 1.000000
+PASS | scaled position | offset (16.000pt, 0.000pt), expected (16.000pt, 0.000pt) +/- 0.010pt
+PASS | nested scaled position | offset (24.000pt, 0.000pt), expected (24.000pt, 0.000pt) +/- 0.010pt
 PASS | stale snapshot rejected | got 0, expected 0
 PASS | harness adds no page | got 0, expected 0
-TOTAL | 27 | 0
+TOTAL | 33 | 0
 ***************
 Compilation 1 of test file completed with exit status 0
