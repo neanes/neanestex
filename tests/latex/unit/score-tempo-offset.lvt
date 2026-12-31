@@ -1,0 +1,218 @@
+\input regression-test.tex\relax
+
+% A tempo element is lowered by tempoVerticalOffset, and the tempo of a martyria
+% by martyriaVerticalOffset. Each score has one of each, in that order. The
+% scores are written here so that they differ only in the offset of the tempo.
+\begin{filecontents*}[overwrite]{tempo-offset.byztex}
+  {
+    "appVersion": "0.5.61",
+    "schemaVersion": 4,
+    "sectionNames": [],
+    "fontVersions": { "Neanes": "1.0.11" },
+    "textStyles": [],
+    "pageSetup": {
+      "lineHeight": 54.72,
+      "martyriaVerticalOffset": 3,
+      "tempoVerticalOffset": 3,
+      "fontFamilies": { "neume": "Neanes" },
+      "fontSizes": { "modeKey": 19.981, "neume": 20 },
+      "lyricsVerticalOffset": 18.15,
+      "lyricsMelismaSpacing": 1.8,
+      "lyricsMelismaThickness": 0.75,
+      "colors": {
+        "accidental": "000000",
+        "breath": "000000",
+        "cross": "000000",
+        "fthora": "000000",
+        "gorgon": "000000",
+        "heteron": "000000",
+        "ison": "000000",
+        "koronis": "000000",
+        "martyria": "000000",
+        "measureBar": "050505",
+        "modeKey": "000000",
+        "neume": "000000",
+        "noteIndicator": "000000",
+        "tempo": "112233"
+      }
+    },
+    "sections": [
+      {
+        "default": true,
+        "lines": [
+          {
+            "elements": [
+              {
+                "type": "tempo",
+                "x": 100,
+                "width": 9.96,
+                "neume": "agogiMetria"
+              },
+              {
+                "type": "martyria",
+                "x": 150,
+                "width": 16.14,
+                "note": "martyriaNotePa",
+                "rootSign": "martyriaAlphaBelow",
+                "tempoLeft": "agogiMetria"
+              }
+            ],
+            "paragraphEnd": true
+          }
+        ]
+      }
+    ]
+  }
+\end{filecontents*}
+
+\begin{filecontents*}[overwrite]{tempo-offset-negative.byztex}
+  {
+    "appVersion": "0.5.61",
+    "schemaVersion": 4,
+    "sectionNames": [],
+    "fontVersions": { "Neanes": "1.0.11" },
+    "textStyles": [],
+    "pageSetup": {
+      "lineHeight": 54.72,
+      "martyriaVerticalOffset": 3,
+      "tempoVerticalOffset": -2,
+      "fontFamilies": { "neume": "Neanes" },
+      "fontSizes": { "modeKey": 19.981, "neume": 20 },
+      "lyricsVerticalOffset": 18.15,
+      "lyricsMelismaSpacing": 1.8,
+      "lyricsMelismaThickness": 0.75,
+      "colors": {
+        "accidental": "000000",
+        "breath": "000000",
+        "cross": "000000",
+        "fthora": "000000",
+        "gorgon": "000000",
+        "heteron": "000000",
+        "ison": "000000",
+        "koronis": "000000",
+        "martyria": "000000",
+        "measureBar": "050505",
+        "modeKey": "000000",
+        "neume": "000000",
+        "noteIndicator": "000000",
+        "tempo": "112233"
+      }
+    },
+    "sections": [
+      {
+        "default": true,
+        "lines": [
+          {
+            "elements": [
+              {
+                "type": "tempo",
+                "x": 100,
+                "width": 9.96,
+                "neume": "agogiMetria"
+              },
+              {
+                "type": "martyria",
+                "x": 150,
+                "width": 16.14,
+                "note": "martyriaNotePa",
+                "rootSign": "martyriaAlphaBelow",
+                "tempoLeft": "agogiMetria"
+              }
+            ],
+            "paragraphEnd": true
+          }
+        ]
+      }
+    ]
+  }
+\end{filecontents*}
+
+% Exports from before the setting do not have it.
+\begin{filecontents*}[overwrite]{tempo-offset-missing.byztex}
+  {
+    "appVersion": "0.5.61",
+    "schemaVersion": 4,
+    "sectionNames": [],
+    "fontVersions": { "Neanes": "1.0.11" },
+    "textStyles": [],
+    "pageSetup": {
+      "lineHeight": 54.72,
+      "martyriaVerticalOffset": 3,
+      "fontFamilies": { "neume": "Neanes" },
+      "fontSizes": { "modeKey": 19.981, "neume": 20 },
+      "lyricsVerticalOffset": 18.15,
+      "lyricsMelismaSpacing": 1.8,
+      "lyricsMelismaThickness": 0.75,
+      "colors": {
+        "accidental": "000000",
+        "breath": "000000",
+        "cross": "000000",
+        "fthora": "000000",
+        "gorgon": "000000",
+        "heteron": "000000",
+        "ison": "000000",
+        "koronis": "000000",
+        "martyria": "000000",
+        "measureBar": "050505",
+        "modeKey": "000000",
+        "neume": "000000",
+        "noteIndicator": "000000",
+        "tempo": "112233"
+      }
+    },
+    "sections": [
+      {
+        "default": true,
+        "lines": [
+          {
+            "elements": [
+              {
+                "type": "tempo",
+                "x": 100,
+                "width": 9.96,
+                "neume": "agogiMetria"
+              },
+              {
+                "type": "martyria",
+                "x": 150,
+                "width": 16.14,
+                "note": "martyriaNotePa",
+                "rootSign": "martyriaAlphaBelow",
+                "tempoLeft": "agogiMetria"
+              }
+            ],
+            "paragraphEnd": true
+          }
+        ]
+      }
+    ]
+  }
+\end{filecontents*}
+
+\documentclass{article}
+\usepackage{neanestex}
+\usepackage{neanestest}
+
+\NeanesUseBundledNeumeFont
+
+\definecolor{expected-tempo}{HTML}{112233}
+
+\begin{document}
+\setbox\neanestestbox=\vbox{%
+  \neanesscore{tempo-offset.byztex}{}%
+  \neanesscore{tempo-offset-negative.byztex}{}%
+  \neanesscore{tempo-offset-missing.byztex}{}%
+}
+\NeanesUseBox
+\NeanesGlyphCount{each tempo renders once}{\NeanesGlyph{agogiMetria}}{6}
+\NeanesGlyphColor{tempos use the tempo color}
+{\NeanesGlyph{agogiMetria}}{expected-tempo}
+\NeanesGlyphSize{tempos use the neume size}
+{\NeanesGlyph{agogiMetria}}{20bp}{0.01pt}
+\NeanesGlyphOffset{equal offsets align a tempo with the tempo of a martyria}
+{\NeanesGlyph{agogiMetria}}{1}{\NeanesGlyph{agogiMetria}}{2}{50bp}{0pt}{0.02pt}
+\NeanesGlyphOffset{a negative offset raises a tempo}
+{\NeanesGlyph{agogiMetria}}{3}{\NeanesGlyph{agogiMetria}}{4}{50bp}{5bp}{0.02pt}
+\NeanesGlyphOffset{a tempo without an offset stays on the baseline}
+{\NeanesGlyph{agogiMetria}}{5}{\NeanesGlyph{agogiMetria}}{6}{50bp}{3bp}{0.02pt}
+\end{document}

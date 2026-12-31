@@ -1,0 +1,11 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+PASS | each tempo renders once | 6 occurrence(s) of "", expected 6
+PASS | tempos use the tempo color | 6 occurrence(s) of ""; wanted color "0.06668 0.13333 0.2 rg 0.06668 0.13333 0.2 RG"
+PASS | tempos use the neume size | 6 occurrence(s) of "" at 20.075pt +/- 0.010pt
+PASS | equal offsets align a tempo with the tempo of a martyria | offset (50.188pt, 0.000pt), expected (50.188pt, 0.000pt) +/- 0.020pt
+PASS | a negative offset raises a tempo | offset (50.188pt, 5.019pt), expected (50.188pt, 5.019pt) +/- 0.020pt
+PASS | a tempo without an offset stays on the baseline | offset (50.188pt, 3.011pt), expected (50.188pt, 3.011pt) +/- 0.020pt
+TOTAL | 6 | 0
+***************
+Compilation 1 of test file completed with exit status 0
