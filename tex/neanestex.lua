@@ -1071,12 +1071,27 @@ end
 local function print_tempo(tempo, pageSetup)
     tex.sprint("\\mbox{")
     tex.sprint(string.format("\\hspace{%fbp}", tempo.x))
+
+    -- Exports from before this setting leave it out, and draw the tempo on the
+    -- baseline of the neumes.
+    local verticalOffset = pageSetup.tempoVerticalOffset or 0
+
+    if verticalOffset ~= 0 then
+        tex.sprint(string.format("\\raisebox{-%fbp}{", verticalOffset))
+    end
+
     tex.sprint(string.format("\\textcolor{byzcolortempo}{\\fontsize{\\byzneumesize}{\\baselineskip}\\byzneumefont"))
 
     tex.sprint(string.format('\\char"%s', glyphNameToCodepointMap[tempo.neume]))
 
     -- end \textcolor
     tex.sprint("}")
+
+    if verticalOffset ~= 0 then
+        -- Close \raisebox
+        tex.sprint("}")
+    end
+
     tex.sprint(string.format("\\hspace{-%fbp}", tempo.width))
     tex.sprint(string.format("\\hspace{%fbp}", -tempo.x))
     -- end \mbox
